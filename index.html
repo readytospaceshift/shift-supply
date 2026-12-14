@@ -256,6 +256,8 @@
     -webkit-user-select: none;
   }
   .layout-item.selected { outline: 3px solid #c4883e; outline-offset: 1px; z-index: 3; }
+  .lay-size { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #602810; }
+  .lay-size .btn { min-width: 34px; }
   ul.shop li.layout-row { cursor: pointer; }
   ul.shop li.layout-row.selected { border-color: #c4883e; background: #f4ede2; }
   input::placeholder { color: #b39d83; opacity: 0.5; font-style: italic; }
@@ -630,6 +632,8 @@
     <div class="layout-room" id="layoutRoom"></div>
     <p class="hint" id="layoutScale" style="margin-top:8px;"></p>
     <div class="btn-row" id="layoutTools" style="display:none;">
+      <span class="lay-size">Width <button class="btn soft small" type="button" id="layWMinus" aria-label="Make narrower by half a foot">−</button> <span id="layWVal">–</span> <button class="btn soft small" type="button" id="layWPlus" aria-label="Make wider by half a foot">+</button></span>
+      <span class="lay-size">Depth <button class="btn soft small" type="button" id="layDMinus" aria-label="Make shallower by half a foot">−</button> <span id="layDVal">–</span> <button class="btn soft small" type="button" id="layDPlus" aria-label="Make deeper by half a foot">+</button></span>
       <button class="btn soft small" type="button" id="layRotate">Rotate 90°</button>
       <button class="btn soft small" type="button" id="layDup">Duplicate</button>
       <button class="btn soft small" type="button" id="layRemoveSel">Remove</button>
@@ -1351,8 +1355,9 @@
       room.appendChild(el);
     });
     $("layoutScale").textContent = "Room: " + fmtRaw(dims.L) + " × " + fmtRaw(dims.W) +
-      " ft · each grid square is 1 ft · drag pieces to move them, tap one to select it.";
+      " ft · each grid square is 1 ft · drag pieces to move them, tap one to select it, then resize it with the + / − buttons.";
     $("layoutTools").style.display = layoutSel ? "flex" : "none";
+    syncLayoutSize();
   }
   function renderLayoutList() {
     var ul = $("layoutList");
@@ -1390,6 +1395,23 @@
       li.classList.toggle("selected", parseInt(li.getAttribute("data-lid"), 10) === layoutSel);
     });
     $("layoutTools").style.display = layoutSel ? "flex" : "none";
+    syncLayoutSize();
+  }
+  function syncLayoutSize() {
+    var it = findLayoutItem(layoutSel);
+    if (!it) return;
+    $("layWVal").textContent = fmtRaw(it.w) + " ft";
+    $("layDVal").textContent = fmtRaw(it.d) + " ft";
+  }
+  function resizeLayout(dim, delta) {
+    var it = findLayoutItem(layoutSel);
+    if (!it) return;
+    var dims = roomDims();
+    var max = dim === "w" ? dims.L : dims.W;
+    it[dim] = Math.min(Math.max(Math.round((it[dim] + delta) * 2) / 2, 0.5), max);
+    clampLayoutItem(it, dims);
+    saveLayout();
+    renderLayout();
   }
 
   function addLayoutItem(def) {
@@ -1474,6 +1496,10 @@
     $("layL").addEventListener("input", renderLayout);
     $("layW").addEventListener("input", renderLayout);
 
+    $("layWMinus").addEventListener("click", function () { resizeLayout("w", -0.5); });
+    $("layWPlus").addEventListener("click", function () { resizeLayout("w", 0.5); });
+    $("layDMinus").addEventListener("click", function () { resizeLayout("d", -0.5); });
+    $("layDPlus").addEventListener("click", function () { resizeLayout("d", 0.5); });
     $("layRotate").addEventListener("click", function () {
       var it = findLayoutItem(layoutSel);
       if (!it) return;
