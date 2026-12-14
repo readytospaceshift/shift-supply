@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shift Supply — Materials, Budgets &amp; Time Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, Arial, sans-serif;
+    color: #4a3428;
+    background: linear-gradient(160deg, #f8f1e5 0%, #f4ede2 45%, #ecdfca 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding: 18px 12px 40px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { text-align: center; padding: 10px 6px 4px; }
+  .dots { text-align: center; margin-bottom: 6px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px; }
+  .dot.pink { background: #c9b18c; }
+  .dot.mint { background: #c4883e; }
+  .dot.sky { background: #602810; }
+  .dot.butter { background: #9a6321; }
+  h1.title {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 400;
+    font-size: 2.5rem;
+    line-height: 1.1;
+    margin: 0 0 4px;
+    color: #9a6321;
+  }
+  .tagline {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-size: 1.25rem;
+    color: #9a6321;
+    margin: 0 0 6px;
+  }
+  .subtitle { font-size: 0.95rem; color: #6f6156; margin: 0; }
+  section.card {
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid #e6d7bf;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(122, 92, 72, 0.12);
+    padding: 18px 16px 20px;
+    margin-top: 18px;
+  }
+  h2 {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 400;
+    font-size: 1.55rem;
+    margin: 0 0 4px;
+    color: #4a3428;
+  }
+  h3 {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    margin: 18px 0 6px;
+    color: #5a4232;
+  }
+  .hint { font-size: 0.88rem; color: #8a7160; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid .full { grid-column: 1 / -1; }
+  label.field { display: block; font-size: 0.9rem; font-weight: 600; color: #5a4232; }
+  label.field span { display: block; margin-bottom: 5px; }
+  input[type="number"], select {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    color: #4a3428;
+    background: #ffffff;
+    border: 1.5px solid #e3d0bf;
+    border-radius: 12px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="number"]:focus, select:focus { outline: 2px solid #c4883e; outline-offset: 1px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 12px; }
+  label.check { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600; color: #5a4232; padding: 6px 0; }
+  label.check input { width: 22px; height: 22px; accent-color: #c4883e; }
+  .results {
+    background: rgba(255, 255, 255, 0.95);
+    border-left: 5px solid #c4883e;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .results .big { font-size: 1.12rem; font-weight: 700; }
+  .results .note { font-size: 0.88rem; color: #8a7160; }
+  button.btn {
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(120deg, #c4883e 0%, #602810 100%);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 13px 20px;
+    border-radius: 999px;
+    margin-top: 14px;
+    min-height: 48px;
+  }
+  button.btn.soft {
+    background: rgba(255, 255, 255, 0.95);
+    color: #9a6321;
+    border: 2px solid #c4883e;
+  }
+  button.btn.small { padding: 9px 16px; font-size: 0.92rem; min-height: 42px; margin-top: 0; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+  .item-row {
+    border: 1.5px solid #eee0d2;
+    border-radius: 14px;
+    padding: 12px;
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.65);
+  }
+  .item-row.suggested { background: #fff3d6; border-color: #e9b949; }
+  .item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .item-name { font-weight: 700; font-size: 1rem; }
+  .item-unit { font-weight: 400; font-size: 0.85rem; color: #8a7160; }
+  .item-ranges { font-size: 0.86rem; color: #6f6156; margin-top: 5px; line-height: 1.5; }
+  .item-line { font-size: 0.92rem; font-weight: 700; color: #9a6321; margin-top: 4px; min-height: 1.2em; }
+  .stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .stepper button {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 2px solid #c4883e;
+    background: #ffffff;
+    color: #9a6321;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .stepper input { width: 58px; text-align: center; padding: 9px 4px; }
+  .totals {
+    background: rgba(255, 255, 255, 0.95);
+    border-left: 5px solid #9a6321;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  ul.shop { list-style: none; margin: 10px 0 0; padding: 0; }
+  ul.shop li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1.5px solid #eee0d2;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-size: 0.98rem;
+  }
+  ul.shop li button {
+    flex-shrink: 0;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: #f3e3d3;
+    color: #a33b3b;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .empty-note { font-size: 0.92rem; color: #8a7160; margin-top: 10px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn-row .btn { margin-top: 0; }
+  footer {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #8a7160;
+    margin-top: 26px;
+    line-height: 1.5;
+    padding: 0 8px;
+  }
+  /* Accordions (instant open/close — no animation) */
+  .acc-head {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+  .acc-title {
+    font-family: "Cinzel", Georgia, serif;
+    font-weight: 400;
+    font-size: 1.55rem;
+    color: #4a3428;
+  }
+  .acc-chev { font-size: 1.25rem; color: #8a7160; flex-shrink: 0; }
+  .acc-chev::after { content: "▾"; }
+  .acc.closed .acc-chev::after { content: "▸"; }
+  .acc.closed .acc-body { display: none; }
+  .acc-body { margin-top: 6px; }
+  /* Time estimates */
+  .time-line { font-weight: 700; color: #9a6321; margin-top: 8px; }
+  .time-note { font-size: 0.88rem; color: #8a7160; margin-top: 6px; }
+  .kit-line { font-size: 0.92rem; font-weight: 700; color: #9a6321; margin-top: 4px; min-height: 1.2em; }
+  .safety {
+    background: #f3e3d3;
+    border-left: 5px solid #d9534f;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+  /* Room Layout (2D) */
+  .layout-room {
+    position: relative;
+    width: 100%;
+    margin-top: 12px;
+    border: 3px solid #8a7160;
+    border-radius: 8px;
+    background-color: #fffefb;
+    background-image:
+      linear-gradient(to right, rgba(122, 92, 72, 0.10) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(122, 92, 72, 0.10) 1px, transparent 1px);
+    overflow: hidden;
+  }
+  .layout-item {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2px;
+    border: 1.5px solid rgba(74, 52, 40, 0.35);
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #4a3428;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .layout-item.selected { outline: 3px solid #c4883e; outline-offset: 1px; z-index: 3; }
+  ul.shop li.layout-row { cursor: pointer; }
+  ul.shop li.layout-row.selected { border-color: #c4883e; background: #f4ede2; }
+  input::placeholder { color: #b39d83; opacity: 0.5; font-style: italic; }
+  /* Estimate sheet: slides up from the bottom after adding */
+  .sheet-backdrop { position: fixed; inset: 0; background: rgba(44,24,16,0.45); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 60; }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-width: 640px; margin: 0 auto; background: #fffdf8; border-top: 3px solid #c4883e; border-radius: 20px 20px 0 0; box-shadow: 0 -12px 32px rgba(44,24,16,0.28); transform: translateY(105%); transition: transform .28s ease; max-height: 72vh; display: flex; flex-direction: column; padding: 14px 16px 18px; }
+  .sheet.open { transform: translateY(0); }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sheet-title { font-family: "Cinzel", Georgia, serif; font-size: 1.25rem; color: #2c1810; margin: 0; }
+  .sheet-x { background: #602810; color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 1.05rem; line-height: 1; cursor: pointer; flex: none; }
+  .sheet-items { overflow-y: auto; margin: 10px 0; padding-left: 18px; color: #4a3428; font-size: 0.95rem; line-height: 1.45; }
+  .sheet-totals { border-top: 1px solid #e6d7bf; padding-top: 10px; font-size: 0.98rem; color: #4a3428; line-height: 1.55; }
+  .sheet-totals .big { color: #9a6321; }
+  .sheet-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .sheet-actions .btn { flex: 1; margin: 0; }
+  .sheet .btn-ghost { background: rgba(255,255,255,0.95); color: #602810; border: 1px solid #c4883e; box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="dots"><span class="dot pink"></span><span class="dot mint"></span><span class="dot sky"></span><span class="dot butter"></span></div>
+    <h1 class="title">Shift Supply</h1>
+    <p class="tagline">Materials, budgets &amp; time — figured before you quote.</p>
+    <p class="subtitle">Materials, Budgets &amp; Time Calculator</p>
+  </header>
+
+  <!-- ============ 1. PAINT ============ -->
+  <section class="card acc closed" id="sec-paint">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Paint</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Measure the room, count the doors and windows — get gallons, cost, and how long it takes.</p>
+    <div class="grid">
+      <label class="field"><span>Room length (ft)</span><input type="number" id="pL" inputmode="decimal" min="0" placeholder="12" /></label>
+      <label class="field"><span>Room width (ft)</span><input type="number" id="pW" inputmode="decimal" min="0" placeholder="12" /></label>
+      <label class="field"><span>Ceiling height (ft)</span><input type="number" id="pH" inputmode="decimal" min="0" value="8" /></label>
+      <label class="field"><span>Coats</span>
+        <select id="pCoats">
+          <option value="1">1 coat</option>
+          <option value="2" selected>2 coats</option>
+        </select>
+      </label>
+      <label class="field"><span>Doors (skip painting)</span><input type="number" id="pDoors" inputmode="numeric" min="0" value="1" /></label>
+      <label class="field"><span>Windows (skip painting)</span><input type="number" id="pWin" inputmode="numeric" min="0" value="2" /></label>
+      <label class="field"><span>Paint price ($ / gallon)</span><input type="number" id="pPaintPrice" inputmode="decimal" min="0" value="38" /></label>
+      <label class="field"><span>Primer price ($ / gallon)</span><input type="number" id="pPrimerPrice" inputmode="decimal" min="0" value="28" /></label>
+    </div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="pCeil" /> Include the ceiling</label>
+      <label class="check"><input type="checkbox" id="pDoorsPaint" /> Paint doors &amp; trim the same color</label>
+      <label class="check"><input type="checkbox" id="pPrimer" /> Add primer (1 coat)</label>
+    </div>
+    <div class="results" id="paintResults"></div>
+    <button class="btn" type="button" id="addPaint">Add to shopping list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. LUMBER & SHELVING ============ -->
+  <section class="card acc closed" id="sec-lumber">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Lumber &amp; Shelving</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Boards to buy, shelf brackets and screws, and studs for a wall — with install times.</p>
+
+    <h3>Boards</h3>
+    <div class="grid">
+      <label class="field"><span>Total linear feet needed</span><input type="number" id="bLF" inputmode="decimal" min="0" placeholder="40" /></label>
+      <label class="field"><span>Waste %</span><input type="number" id="bWaste" inputmode="decimal" min="0" value="10" /></label>
+      <label class="field"><span>Board length to buy</span>
+        <select id="bLen">
+          <option value="6">6 ft</option>
+          <option value="8" selected>8 ft</option>
+          <option value="10">10 ft</option>
+          <option value="12">12 ft</option>
+        </select>
+      </label>
+      <label class="field"><span>Board size</span>
+        <select id="bSize">
+          <option value="2x4" selected>2 × 4</option>
+          <option value="2x6">2 × 6</option>
+          <option value="1x6">1 × 6</option>
+          <option value="1x8">1 × 8</option>
+          <option value="1x12">1 × 12</option>
+        </select>
+      </label>
+    </div>
+    <div class="results" id="boardResults"></div>
+    <button class="btn" type="button" id="addBoards">Add boards to list &amp; time</button>
+
+    <h3>Shelf brackets &amp; screws</h3>
+    <div class="grid">
+      <label class="field"><span>Total shelf length (inches)</span><input type="number" id="sLen" inputmode="decimal" min="0" placeholder="96" /></label>
+      <label class="field"><span>Bracket spacing</span>
+        <select id="sSpacing">
+          <option value="16" selected>16 in (sturdiest)</option>
+          <option value="24">24 in</option>
+          <option value="32">32 in (light loads)</option>
+        </select>
+      </label>
+    </div>
+    <div class="results" id="shelfResults"></div>
+    <button class="btn" type="button" id="addShelf">Add hardware to list &amp; time</button>
+
+    <h3>Stud wall</h3>
+    <div class="grid">
+      <label class="field"><span>Wall length (ft)</span><input type="number" id="wLen" inputmode="decimal" min="0" placeholder="10" /></label>
+      <label class="field"><span>Stud spacing</span>
+        <select id="wSpacing">
+          <option value="16" selected>16 in on center</option>
+          <option value="24">24 in on center</option>
+        </select>
+      </label>
+    </div>
+    <div class="results" id="studResults"></div>
+    <button class="btn" type="button" id="addStuds">Add studs to list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ 3. DRYWALL ============ -->
+  <section class="card acc closed" id="sec-drywall">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Drywall</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Type the room size, or just type a total area if you already measured it — the area box wins.</p>
+    <div class="grid">
+      <label class="field"><span>Room length (ft)</span><input type="number" id="dL" inputmode="decimal" min="0" placeholder="12" /></label>
+      <label class="field"><span>Room width (ft)</span><input type="number" id="dW" inputmode="decimal" min="0" placeholder="12" /></label>
+      <label class="field"><span>Ceiling height (ft)</span><input type="number" id="dH" inputmode="decimal" min="0" value="8" /></label>
+      <label class="field"><span>OR total area (sq ft)</span><input type="number" id="dArea" inputmode="decimal" min="0" placeholder="overrides room size" /></label>
+      <label class="field"><span>Sheet size</span>
+        <select id="dSheet">
+          <option value="32" selected>4 × 8 ft (32 sq ft)</option>
+          <option value="48">4 × 12 ft (48 sq ft)</option>
+        </select>
+      </label>
+      <label class="field"><span>Waste %</span><input type="number" id="dWaste" inputmode="decimal" min="0" value="10" /></label>
+    </div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="dCeil" checked /> Include the ceiling</label>
+    </div>
+    <div class="results" id="drywallResults"></div>
+    <button class="btn" type="button" id="addDrywall">Add to shopping list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ 4. TILE & FLOORING ============ -->
+  <section class="card acc closed" id="sec-tile">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Tile &amp; Flooring</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Tile counts include waste for cuts and breakage. Flooring boxes include 10% extra.</p>
+
+    <h3>Tile</h3>
+    <div class="grid">
+      <label class="field"><span>Area to tile (sq ft)</span><input type="number" id="tArea" inputmode="decimal" min="0" placeholder="60" /></label>
+      <label class="field"><span>Tile size</span>
+        <select id="tSize">
+          <option value="16">4 × 4 in</option>
+          <option value="36">6 × 6 in</option>
+          <option value="144" selected>12 × 12 in</option>
+          <option value="288">12 × 24 in</option>
+          <option value="324">18 × 18 in</option>
+          <option value="18">Subway 3 × 6 in</option>
+        </select>
+      </label>
+      <label class="field"><span>Layout</span>
+        <select id="tLayout">
+          <option value="10" selected>Straight (+10% waste)</option>
+          <option value="15">Diagonal (+15% waste)</option>
+        </select>
+      </label>
+    </div>
+    <div class="results" id="tileResults"></div>
+    <button class="btn" type="button" id="addTile">Add tile to list &amp; time</button>
+
+    <h3>LVP / laminate flooring</h3>
+    <div class="grid">
+      <label class="field"><span>Floor area (sq ft)</span><input type="number" id="fArea" inputmode="decimal" min="0" placeholder="200" /></label>
+      <label class="field"><span>Sq ft per box</span><input type="number" id="fBox" inputmode="decimal" min="0" value="20" /></label>
+    </div>
+    <div class="results" id="lvpResults"></div>
+    <button class="btn" type="button" id="addLVP">Add flooring to list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ 5. PLUMBING KITS ============ -->
+  <section class="card acc closed" id="sec-plumbing">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Plumbing Kits</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Small in-home plumbing jobs. Check a kit and its supplies land on the shopping list, its time in the Job Time Summary. Uncheck to take them back off.</p>
+
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-faucet" /> <span class="item-name">Faucet swap</span></label></div>
+      <div class="item-ranges">Supplies: 2 supply lines, plumber's tape, silicone<br />Typical supply cost: $15 – $35 · Time: ≈ 0.75–1.5 hrs</div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-toilet" /> <span class="item-name">Toilet refresh</span></label></div>
+      <div class="item-ranges">Supplies: flapper, fill valve, wax ring, supply line<br />Typical supply cost: $25 – $45 · Time: ≈ 0.75–1.25 hrs</div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-shower" /> <span class="item-name">Shower head swap</span></label></div>
+      <div class="item-ranges">Supplies: shower head, plumber's tape<br />Typical supply cost: $20 – $80 · Time: ≈ 0.25–0.5 hrs</div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-ptrap" /> <span class="item-name">P-trap replacement</span></label></div>
+      <div class="item-ranges">Supplies: trap kit, washers<br />Typical supply cost: $10 – $25 · Time: ≈ 0.5–1 hrs</div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-disposal" /> <span class="item-name">Garbage disposal swap</span></label></div>
+      <div class="item-ranges">Supplies: disposal unit, plumber's putty, cord kit<br />Typical supply cost: $120 – $280 · Time: ≈ 1–1.75 hrs</div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. ELECTRICAL KITS ============ -->
+  <section class="card acc closed" id="sec-electrical">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Electrical Kits</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <div class="safety"><strong>Safety first:</strong> Swaps and like-for-like replacements only — new circuits and panel work need a licensed electrician.</div>
+    <p class="hint">Check a kit and its supplies land on the shopping list, its time in the Job Time Summary. Uncheck to take them back off.</p>
+
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-fixture" /> <span class="item-name">Light fixture swap</span></label></div>
+      <div class="item-ranges">Supplies: fixture, wire nuts, bulbs<br />Typical supply cost: $30 – $200 · Time: ≈ 0.5–1 hrs</div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-fan" /> <span class="item-name">Ceiling fan swap</span></label></div>
+      <div class="item-ranges">Supplies: fan, brace if needed<br />Typical supply cost: $80 – $300 · Time: ≈ 1–1.75 hrs</div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-outlet" /> <span class="item-name">Outlet or switch swap</span></label></div>
+      <div class="item-ranges">Supplies (per device): device, plate, electrical tape<br />Typical supply cost: $3 – $15 each · Time: ≈ 0.25–0.5 hrs each</div>
+      <div class="grid" style="margin-top:10px;">
+        <label class="field"><span>How many devices</span><input type="number" id="kQty-outlet" inputmode="numeric" min="1" value="1" /></label>
+      </div>
+      <div class="kit-line" id="kitLine-outlet"></div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-cover" /> <span class="item-name">Cover plates only</span></label></div>
+      <div class="item-ranges">Supplies (per plate): cover plate — no wiring, just the plate<br />Typical supply cost: $1 – $5 each · Time: ≈ 3–5 mins each</div>
+      <div class="grid" style="margin-top:10px;">
+        <label class="field"><span>How many plates</span><input type="number" id="kQty-cover" inputmode="numeric" min="1" value="1" /></label>
+      </div>
+      <div class="kit-line" id="kitLine-cover"></div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-dimmer" /> <span class="item-name">Dimmer upgrade</span></label></div>
+      <div class="item-ranges">Supplies: dimmer, plate<br />Typical supply cost: $15 – $35 · Time: ≈ 0.3–0.6 hrs</div>
+    </div>
+    <div class="item-row">
+      <div class="item-head"><label class="check"><input type="checkbox" id="kit-detector" /> <span class="item-name">Smoke / CO detector</span></label></div>
+      <div class="item-ranges">Supplies (per unit): detector<br />Typical supply cost: $20 – $50 each · Time: ≈ 0.15–0.3 hrs each</div>
+      <div class="grid" style="margin-top:10px;">
+        <label class="field"><span>How many units</span><input type="number" id="kQty-detector" inputmode="numeric" min="1" value="1" /></label>
+      </div>
+      <div class="kit-line" id="kitLine-detector"></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. CONCRETE & MASONRY ============ -->
+  <section class="card acc closed" id="sec-concrete">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Concrete &amp; Masonry</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Small slabs, pads, and walkways. Bag count uses 80-lb bags (0.6 cu ft each).</p>
+    <div class="grid">
+      <label class="field"><span>Area (sq ft)</span><input type="number" id="cArea" inputmode="decimal" min="0" placeholder="80" /></label>
+      <label class="field"><span>Thickness</span>
+        <select id="cThick">
+          <option value="3">3 in</option>
+          <option value="4" selected>4 in</option>
+          <option value="6">6 in</option>
+        </select>
+      </label>
+    </div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="cGravel" /> Add 4-in gravel base</label>
+    </div>
+    <div class="results" id="concreteResults"></div>
+    <button class="btn" type="button" id="addConcrete">Add to shopping list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ 8. EXTERIOR & GARDEN ============ -->
+  <section class="card acc closed" id="sec-exterior">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Exterior &amp; Garden</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Mulch or gravel by the bag or the yard, and decking boards with screws.</p>
+
+    <h3>Mulch / gravel</h3>
+    <div class="grid">
+      <label class="field"><span>Area (sq ft)</span><input type="number" id="mArea" inputmode="decimal" min="0" placeholder="150" /></label>
+      <label class="field"><span>Depth</span>
+        <select id="mDepth">
+          <option value="2">2 in</option>
+          <option value="3" selected>3 in</option>
+          <option value="4">4 in</option>
+        </select>
+      </label>
+    </div>
+    <div class="results" id="mulchResults"></div>
+    <button class="btn" type="button" id="addMulch">Add to shopping list &amp; time</button>
+
+    <h3>Deck boards</h3>
+    <div class="grid">
+      <label class="field"><span>Deck area (sq ft)</span><input type="number" id="dkArea" inputmode="decimal" min="0" placeholder="120" /></label>
+      <label class="field"><span>Board width</span>
+        <select id="dkWidth">
+          <option value="3.5">3.5 in (2×4)</option>
+          <option value="5.5" selected>5.5 in (2×6 / 5/4 deck board)</option>
+        </select>
+      </label>
+      <label class="field"><span>Board length to buy</span>
+        <select id="dkLen">
+          <option value="8">8 ft</option>
+          <option value="10">10 ft</option>
+          <option value="12" selected>12 ft</option>
+          <option value="16">16 ft</option>
+        </select>
+      </label>
+    </div>
+    <div class="results" id="deckResults"></div>
+    <button class="btn" type="button" id="addDeck">Add decking to list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ 9. WALLPAPER ============ -->
+  <section class="card acc closed" id="sec-wallpaper">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Wallpaper</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Rolls are double rolls at 56 usable sq ft each, after pattern matching and trimming. Bathroom with tile halfway up? Enter the tile height and the paper is figured only above it.</p>
+    <div class="grid">
+      <label class="field"><span>Coverage</span>
+        <select id="wpMode">
+          <option value="room" selected>Whole room</option>
+          <option value="wall">One wall only</option>
+        </select>
+      </label>
+      <label class="field" id="wpWallWrap" style="display:none;"><span>Wall width (ft)</span><input type="number" id="wpWallW" inputmode="decimal" min="0" placeholder="12" /></label>
+      <label class="field"><span>Room perimeter (ft)</span><input type="number" id="wpPerim" inputmode="decimal" min="0" placeholder="48" /></label>
+      <label class="field"><span>Wall height (ft)</span><input type="number" id="wpH" inputmode="decimal" min="0" value="8" /></label>
+      <label class="field"><span>Tile / wainscot height from floor (ft)</span><input type="number" id="wpCover" inputmode="decimal" min="0" value="0" /></label>
+      <label class="field"><span>Doors (skip)</span><input type="number" id="wpDoors" inputmode="numeric" min="0" value="1" /></label>
+      <label class="field"><span>Windows (skip)</span><input type="number" id="wpWin" inputmode="numeric" min="0" value="2" /></label>
+    </div>
+    <div class="results" id="wallpaperResults"></div>
+    <button class="btn" type="button" id="addWallpaper">Add to shopping list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ 10. SMALL UPGRADES ============ -->
+  <section class="card acc closed" id="sec-upgrades">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Small Upgrades</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">The little jobs, timed honestly. Set quantities, then add them all to the shopping list and the Job Time Summary in one tap.</p>
+    <div id="upgradeItems"></div>
+    <div class="results" id="upgradeResults"></div>
+    <button class="btn" type="button" id="addUpgrades">Add selected to list &amp; time</button>
+    </div>
+  </section>
+
+  <!-- ============ ROOM LAYOUT (2D) ============ -->
+  <section class="card acc closed" id="sec-layout">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Room Layout (2D)</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Sketch the room from above while you talk it through — set the size, tap pieces to drop them in, then drag them into place.</p>
+    <div class="grid">
+      <label class="field"><span>Room length (ft)</span><input type="number" id="layL" inputmode="decimal" min="1" value="12" /></label>
+      <label class="field"><span>Room width (ft)</span><input type="number" id="layW" inputmode="decimal" min="1" value="12" /></label>
+    </div>
+    <h3>Furniture — tap to add</h3>
+    <div class="preset-row" id="layoutPalette"></div>
+    <div class="layout-room" id="layoutRoom"></div>
+    <p class="hint" id="layoutScale" style="margin-top:8px;"></p>
+    <div class="btn-row" id="layoutTools" style="display:none;">
+      <button class="btn soft small" type="button" id="layRotate">Rotate 90°</button>
+      <button class="btn soft small" type="button" id="layDup">Duplicate</button>
+      <button class="btn soft small" type="button" id="layRemoveSel">Remove</button>
+    </div>
+    <ul class="shop" id="layoutList"></ul>
+    <p class="empty-note" id="layoutEmpty">No furniture placed yet — tap a piece above to drop it into the room.</p>
+    <div class="btn-row">
+      <button class="btn" type="button" id="addLayoutList">Add placed items to shopping list</button>
+      <button class="btn soft" type="button" id="clearLayout">Clear room</button>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ 11. ROOM BUDGET GUIDE ============ -->
+  <section class="card acc closed" id="sec-budget">
+    <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Room Budget Guide</span><span class="acc-chev"></span></button>
+    <div class="acc-body">
+    <p class="hint">Typical retail ranges to anchor the budget talk — not quotes. Set a quantity for each piece the client wants, then compare the three totals together.</p>
+    <div class="preset-row">
+      <button class="btn soft small" type="button" data-preset="bedroom">Bedroom</button>
+      <button class="btn soft small" type="button" data-preset="living">Living Room</button>
+      <button class="btn soft small" type="button" data-preset="kids">Kids Room</button>
+    </div>
+    <p class="hint">Tap a room to highlight the pieces it usually needs.</p>
+    <div id="budgetItems"></div>
+    <div class="totals" id="budgetTotals"></div>
+    <button class="btn" type="button" id="addBudget">Add budget total to shopping list</button>
+    </div>
+  </section>
+
+  <!-- ============ 12. JOB TIME SUMMARY ============ -->
+  <section class="card" id="sec-time">
+    <h2>Job Time Summary</h2>
+    <p class="hint">Every job you added, timed as a range. Quote the high end when the space is occupied or cluttered — you can always finish early, you can't un-quote a number.</p>
+    <ul class="shop" id="timeList"></ul>
+    <p class="empty-note" id="timeEmpty">Nothing timed yet — run a calculator or check a kit and its time lands here.</p>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="timeBuffer" /> +15% buffer (first visit / unknown conditions)</label>
+    </div>
+    <div class="totals" id="timeTotals"></div>
+    <p class="time-note">Times are working time for one person, based on typical jobs — cluttered or occupied spaces run longer.</p>
+    <div class="btn-row">
+      <button class="btn soft" type="button" id="clearTime">Clear all</button>
+    </div>
+  </section>
+
+  <!-- ============ 13. SHOPPING LIST ============ -->
+  <section class="card" id="sec-list">
+    <h2>Shopping List</h2>
+    <p class="hint">Everything you added from the calculators above, in one place.</p>
+    <ul class="shop" id="shopList"></ul>
+    <p class="empty-note" id="shopEmpty">Nothing here yet — run a calculator and tap “Add to shopping list.”</p>
+    <div class="btn-row">
+      <button class="btn" type="button" id="copyList">Copy List</button>
+      <button class="btn soft" type="button" id="clearList">Clear all</button>
+    </div>
+    <p class="empty-note" id="copyNote"></p>
+  </section>
+
+  <footer>
+    Shift Supply · Built by Space Shift Energetic Interior Design<br />
+    Quantities use standard trade coverage rules; always confirm against the product label.
+  </footer>
+</div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="estSheet" role="dialog" aria-label="Your estimate so far">
+    <div class="sheet-head"><h3 class="sheet-title">Your estimate so far</h3><button class="sheet-x" type="button" id="sheetClose" aria-label="Close">&times;</button></div>
+    <ul class="sheet-items" id="sheetItems"></ul>
+    <div class="sheet-totals" id="sheetTotals"></div>
+    <div class="sheet-actions">
+      <button class="btn" type="button" id="sheetKeep">Keep adding</button>
+      <button class="btn btn-ghost" type="button" id="sheetView">See full list</button>
+    </div>
+  </div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  function num(id, def) {
+    var el = $(id);
+    if (!el) return def || 0;
+    var v = parseFloat(el.value);
+    return isNaN(v) ? (def || 0) : v;
+  }
+  function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+  function moneyRange(lo, hi) { return money(lo) + " – " + money(hi); }
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function q4(n) { return Math.round(n * 4) / 4; }
+  function fmtRaw(n) { return String(Math.round(n * 100) / 100); }
+  function fmtRange(lo, hi) { return "≈ " + fmtRaw(lo) + "–" + fmtRaw(hi) + " hrs"; }
+  function band(hours) { return { lo: hours * 0.8, hi: hours * 1.25 }; }
+  function timeLine(lo, hi, label) {
+    return '<div class="time-line">Time' + (label ? " (" + label + ")" : "") + ": " + fmtRange(lo, hi) + "</div>";
+  }
+
+  /* ---------- JOB TIME SUMMARY ---------- */
+  var TIME_KEY = "shiftSupplyTime";
+  var timeItems = [];
+  try { timeItems = JSON.parse(localStorage.getItem(TIME_KEY) || "[]"); } catch (e) { timeItems = []; }
+  if (!Array.isArray(timeItems)) timeItems = [];
+  timeItems = timeItems.filter(function (t) { return t && typeof t.label === "string"; });
+
+  function saveTime() { try { localStorage.setItem(TIME_KEY, JSON.stringify(timeItems)); } catch (e) {} }
+  function addTime(label, lo, hi, src) {
+    if (!(hi > 0)) return;
+    timeItems.push({ label: label, lo: q4(lo), hi: q4(hi), src: src || null });
+    saveTime(); renderTime(); scheduleSheet();
+  }
+  function removeTimeBySrc(src) {
+    timeItems = timeItems.filter(function (t) { return t.src !== src; });
+  }
+  function renderTime() {
+    var ul = $("timeList");
+    ul.innerHTML = "";
+    timeItems.forEach(function (t, i) {
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.textContent = t.label + " — " + fmtRange(t.lo, t.hi);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "×";
+      btn.setAttribute("aria-label", "remove time item");
+      btn.addEventListener("click", function () {
+        timeItems.splice(i, 1);
+        saveTime(); renderTime();
+      });
+      li.appendChild(span);
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    $("timeEmpty").style.display = timeItems.length ? "none" : "block";
+    var lo = 0, hi = 0;
+    timeItems.forEach(function (t) { lo += t.lo; hi += t.hi; });
+    var buffered = $("timeBuffer") && $("timeBuffer").checked;
+    if (buffered) { lo *= 1.15; hi *= 1.15; }
+    if (timeItems.length) {
+      $("timeTotals").innerHTML =
+        '<div>Total time: <span class="big">' + fmtRange(q4(lo), q4(hi)) + "</span>" +
+        (buffered ? ' <span class="note">(includes +15% buffer)</span>' : "") + "</div>" +
+        '<div>That is <span class="big">' + fmtRaw(round1(lo / 6)) + "–" + fmtRaw(round1(hi / 6)) + "</span> of your 6-hr days</div>";
+    } else {
+      $("timeTotals").innerHTML = '<div>Total time: <span class="big">≈ 0 hrs</span></div>';
+    }
+  }
+
+  /* ---------- SHOPPING LIST ---------- */
+  var LIST_KEY = "supplyShiftList";
+  var shopList = [];
+  try { shopList = JSON.parse(localStorage.getItem(LIST_KEY) || "[]"); } catch (e) { shopList = []; }
+  if (!Array.isArray(shopList)) shopList = [];
+  shopList = shopList.map(function (x) {
+    if (typeof x === "string") return { t: x, src: null };
+    return { t: String(x.t || ""), src: x.src || null };
+  }).filter(function (x) { return x.t; });
+
+  function saveList() { try { localStorage.setItem(LIST_KEY, JSON.stringify(shopList)); } catch (e) {} }
+  function renderList() {
+    var ul = $("shopList");
+    ul.innerHTML = "";
+    shopList.forEach(function (item, i) {
+      var li = document.createElement("li");
+      var span = document.createElement("span");
+      span.textContent = item.t + (item.c ? " (" + money(item.c) + ")" : "");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "×";
+      btn.setAttribute("aria-label", "remove item");
+      btn.addEventListener("click", function () {
+        shopList.splice(i, 1);
+        saveList(); renderList();
+      });
+      li.appendChild(span);
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    $("shopEmpty").style.display = shopList.length ? "none" : "block";
+  }
+  function addToList(lines, src, costs) {
+    var added = 0;
+    lines.forEach(function (l, i) { if (l) { shopList.push({ t: l, src: src || null, c: (costs && costs[i]) ? costs[i] : 0 }); added++; } });
+    if (added) { saveList(); renderList(); scheduleSheet(); }
+    return added;
+  }
+
+  /* ---------- Estimate sheet (pops up after adding) ---------- */
+  var sheetTimer = null;
+  function scheduleSheet() { if (sheetTimer) clearTimeout(sheetTimer); sheetTimer = setTimeout(showSheet, 80); }
+  function showSheet() {
+    if (!shopList.length && !timeItems.length) return;
+    var ul = $("sheetItems");
+    ul.innerHTML = "";
+    if (shopList.length) {
+      shopList.forEach(function (item) {
+        var li = document.createElement("li");
+        li.textContent = item.t + (item.c ? " (" + money(item.c) + ")" : "");
+        ul.appendChild(li);
+      });
+    } else {
+      var li0 = document.createElement("li");
+      li0.textContent = "Nothing on the shopping list yet — time only so far.";
+      ul.appendChild(li0);
+    }
+    var lo = 0, hi = 0;
+    timeItems.forEach(function (t) { lo += t.lo; hi += t.hi; });
+    var buffered = $("timeBuffer") && $("timeBuffer").checked;
+    if (buffered) { lo *= 1.15; hi *= 1.15; }
+    var priced = 0, unpriced = 0;
+    shopList.forEach(function (i) { if (i.c) priced += i.c; else unpriced++; });
+    var html = '<div><span class="big">' + shopList.length + '</span> item' + (shopList.length === 1 ? '' : 's') + ' on the shopping list</div>';
+    if (timeItems.length) html += '<div>Total time: <span class="big">' + fmtRange(q4(lo), q4(hi)) + '</span> &middot; about ' + fmtRaw(round1(lo / 6)) + '&ndash;' + fmtRaw(round1(hi / 6)) + ' of your 6-hr days' + (buffered ? ' <span class="note">(incl. +15% buffer)</span>' : '') + '</div>';
+    if (priced > 0) html += '<div>Est. cost of priced items: <span class="big">' + money(Math.round(priced)) + '</span>' + (unpriced ? ' <span class="note">(' + unpriced + ' item' + (unpriced === 1 ? '' : 's') + ' without prices yet)</span>' : '') + '</div>';
+    else html += '<div class="note">No priced items yet — paint, kits and the room budget add prices automatically.</div>';
+    $("sheetTotals").innerHTML = html;
+    $("sheetBackdrop").classList.add("open");
+    $("estSheet").classList.add("open");
+    ul.scrollTop = ul.scrollHeight;
+  }
+  function hideSheet() { $("sheetBackdrop").classList.remove("open"); $("estSheet").classList.remove("open"); }
+  function removeListBySrc(src) {
+    shopList = shopList.filter(function (x) { return x.src !== src; });
+  }
+
+  /* ---------- 1. PAINT ---------- */
+  function calcPaint() {
+    var L = num("pL"), W = num("pW"), H = num("pH", 8);
+    var doors = num("pDoors"), win = num("pWin");
+    var coats = parseInt($("pCoats").value, 10) || 2;
+    var paintDoors = $("pDoorsPaint").checked;
+    var wallArea = 2 * (L + W) * H - win * 15 - (paintDoors ? 0 : doors * 21);
+    if (wallArea < 0) wallArea = 0;
+    var area = wallArea;
+    if ($("pCeil").checked) area += L * W;
+    var paintExact = area * coats / 350;
+    var paintBuy = paintExact > 0 ? Math.ceil(paintExact) : 0;
+    var usePrimer = $("pPrimer").checked;
+    var primerExact = usePrimer ? area / 250 : 0;
+    var primerBuy = usePrimer && primerExact > 0 ? Math.ceil(primerExact) : 0;
+    var paintPrice = num("pPaintPrice", 38), primerPrice = num("pPrimerPrice", 28);
+    var cost = paintBuy * paintPrice + primerBuy * primerPrice;
+
+    var base = area > 0 ? 0.75 + (area / 150) * coats + (usePrimer ? area / 150 : 0) : 0;
+    if (paintDoors && doors > 0) base += doors * 0.5;
+    var t = band(base);
+
+    var quartNote = "";
+    var frac = paintExact - Math.floor(paintExact);
+    if (paintExact >= 1 && frac > 0 && frac <= 0.25) {
+      quartNote = '<div class="note">Tip: ' + Math.floor(paintExact) + ' gallon(s) + 1 quart covers it too.</div>';
+    }
+    var html = "";
+    html += '<div>Paintable area: <span class="big">' + Math.round(area) + ' sq ft</span></div>';
+    if (paintDoors && doors > 0) html += '<div class="note">Doors &amp; trim painted the same color: ' + doors + (doors === 1 ? ' door' : ' doors') + ' counted in the area (21 sq ft each), plus about half an hour of trim-and-door time per door.</div>';
+    html += '<div>Paint: ' + round1(paintExact) + ' gal exact → buy <span class="big">' + paintBuy + ' gal</span></div>';
+    if (usePrimer) html += '<div>Primer: ' + round1(primerExact) + ' gal exact → buy <span class="big">' + primerBuy + ' gal</span></div>';
+    html += quartNote;
+    html += '<div>Estimated cost: <span class="big">' + money(cost) + '</span>' +
+      (usePrimer ? ' <span class="note">(paint ' + money(paintBuy * paintPrice) + ' + primer ' + money(primerBuy * primerPrice) + ')</span>' : '') + '</div>';
+    if (area > 0) {
+      html += timeLine(t.lo, t.hi);
+      html += '<div class="time-note">Times are working time for one person, based on typical jobs — cluttered or occupied spaces run longer.</div>';
+    }
+    $("paintResults").innerHTML = html;
+    return { area: area, coats: coats, paintBuy: paintBuy, primerBuy: primerBuy, usePrimer: usePrimer, timeLo: t.lo, timeHi: t.hi, costPaint: paintBuy * paintPrice, costPrimer: usePrimer ? primerBuy * primerPrice : 0 };
+  }
+
+  /* ---------- 2a. BOARDS ---------- */
+  var BOARD_SIZES = { "2x4": [2, 4], "2x6": [2, 6], "1x6": [1, 6], "1x8": [1, 8], "1x12": [1, 12] };
+  function calcBoards() {
+    var lf = num("bLF");
+    var waste = num("bWaste", 10) / 100;
+    var len = parseFloat($("bLen").value) || 8;
+    var sizeKey = $("bSize").value;
+    var dims = BOARD_SIZES[sizeKey] || [2, 4];
+    var needed = lf * (1 + waste);
+    var boards = lf > 0 ? Math.ceil(needed / len) : 0;
+    var purchasedLF = boards * len;
+    var bf = purchasedLF * (dims[0] * dims[1] / 12);
+    var shelves = lf / 4;
+    var t = band(shelves * 0.4);
+    var html =
+      '<div>With waste: ' + round1(needed) + ' lin ft</div>' +
+      '<div>Buy <span class="big">' + boards + ' boards</span> (' + sizeKey.replace("x", " × ") + ' × ' + len + ' ft)</div>' +
+      '<div>Board feet total: <span class="big">' + round1(bf) + ' BF</span></div>';
+    if (lf > 0) html += timeLine(t.lo, t.hi, "installing as shelving, ~0.4 hr per 4-ft shelf");
+    $("boardResults").innerHTML = html;
+    return { boards: boards, len: len, sizeKey: sizeKey, lf: lf, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 2b. SHELF HARDWARE ---------- */
+  function calcShelf() {
+    var lenIn = num("sLen");
+    var spacing = parseFloat($("sSpacing").value) || 16;
+    var brackets = lenIn > 0 ? Math.ceil(lenIn / spacing) + 1 : 0;
+    var screws = brackets * 4;
+    var anchors = brackets * 2;
+    var t = band(brackets * 0.25);
+    var html =
+      '<div>Brackets: <span class="big">' + brackets + '</span></div>' +
+      '<div>Screws (4 per bracket): <span class="big">' + screws + '</span></div>' +
+      '<div>Wall anchors (2 per bracket): <span class="big">' + anchors + '</span></div>';
+    if (brackets > 0) html += timeLine(t.lo, t.hi, "hanging the brackets");
+    $("shelfResults").innerHTML = html;
+    return { brackets: brackets, screws: screws, anchors: anchors, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 2c. STUD WALL ---------- */
+  function calcStuds() {
+    var lenFt = num("wLen");
+    var spacing = parseFloat($("wSpacing").value) || 16;
+    var studs = lenFt > 0 ? Math.ceil(lenFt * 12 / spacing) + 2 : 0;
+    var plates = 3 * lenFt;
+    var t = band(lenFt / 4);
+    var html =
+      '<div>Studs: <span class="big">' + studs + '</span> <span class="note">(includes 2 extra for ends/corners)</span></div>' +
+      '<div>Plates: <span class="big">' + round1(plates) + ' lin ft</span> <span class="note">(top + double top + bottom)</span></div>';
+    if (lenFt > 0) html += timeLine(t.lo, t.hi, "framing");
+    $("studResults").innerHTML = html;
+    return { studs: studs, plates: plates, lenFt: lenFt, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 3. DRYWALL ---------- */
+  function calcDrywall() {
+    var area = num("dArea");
+    if (!(area > 0)) {
+      var L = num("dL"), W = num("dW"), H = num("dH", 8);
+      area = 2 * (L + W) * H + ($("dCeil").checked ? L * W : 0);
+    }
+    var waste = num("dWaste", 10) / 100;
+    var adj = area * (1 + waste);
+    var sheetArea = parseFloat($("dSheet").value) || 32;
+    var sheetLabel = sheetArea === 48 ? "4×12" : "4×8";
+    var sheets = area > 0 ? Math.ceil(adj / sheetArea) : 0;
+    var screws = Math.round(adj);
+    var lbs = screws > 0 ? Math.ceil(screws / 200) : 0;
+    var pails = area > 0 ? Math.ceil(area / 500) : 0;
+    var tape = area > 0 ? Math.ceil(area / 675) : 0;
+    var t = band(sheets * (0.4 + 0.5));
+    var html =
+      '<div>Area to cover: <span class="big">' + Math.round(area) + ' sq ft</span> <span class="note">(' + Math.round(adj) + ' with waste)</span></div>' +
+      '<div>Sheets (' + sheetLabel + '): <span class="big">' + sheets + '</span></div>' +
+      '<div>Screws: about ' + screws.toLocaleString("en-US") + ' → <span class="big">' + lbs + ' lb</span> <span class="note">(~200 per lb)</span></div>' +
+      '<div>Joint compound: <span class="big">' + pails + '</span> × 4.5-gal pails</div>' +
+      '<div>Tape: <span class="big">' + tape + '</span> × 250 ft rolls</div>';
+    if (sheets > 0) {
+      html += timeLine(t.lo, t.hi, "hanging + finishing");
+      html += '<div class="note">Plus drying time between mud coats — not counted above.</div>';
+    }
+    $("drywallResults").innerHTML = html;
+    return { sheets: sheets, sheetLabel: sheetLabel, lbs: lbs, pails: pails, tape: tape, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 4a. TILE ---------- */
+  function calcTile() {
+    var area = num("tArea");
+    var tileSqIn = parseFloat($("tSize").value) || 144;
+    var waste = (parseFloat($("tLayout").value) || 10) / 100;
+    var tiles = area > 0 ? Math.ceil(area * 144 / tileSqIn * (1 + waste)) : 0;
+    var thinset = area > 0 ? Math.ceil(area / 75) : 0;
+    var grout = area > 0 ? Math.ceil(area / 100) : 0;
+    var t = band(area / 15);
+    var html =
+      '<div>Tiles to buy: <span class="big">' + tiles.toLocaleString("en-US") + '</span> <span class="note">(includes ' + Math.round(waste * 100) + '% waste)</span></div>' +
+      '<div>Thinset: <span class="big">' + thinset + '</span> × 50-lb bags</div>' +
+      '<div>Grout: <span class="big">' + grout + '</span> bags</div>';
+    if (area > 0) html += timeLine(t.lo, t.hi, "setting tile");
+    $("tileResults").innerHTML = html;
+    return { tiles: tiles, thinset: thinset, grout: grout, area: area, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 4b. LVP / LAMINATE ---------- */
+  function calcLVP() {
+    var area = num("fArea");
+    var boxSqft = num("fBox", 20);
+    var boxes = area > 0 && boxSqft > 0 ? Math.ceil(area * 1.1 / boxSqft) : 0;
+    var rolls = area > 0 ? Math.ceil(area / 100) : 0;
+    var t = band(area / 40);
+    var html =
+      '<div>Boxes to buy: <span class="big">' + boxes + '</span> <span class="note">(includes 10% waste)</span></div>' +
+      '<div>Underlayment: <span class="big">' + rolls + '</span> × 100 sq ft rolls</div>';
+    if (area > 0) html += timeLine(t.lo, t.hi, "laying flooring");
+    $("lvpResults").innerHTML = html;
+    return { boxes: boxes, rolls: rolls, area: area, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 7. CONCRETE & MASONRY ---------- */
+  function calcConcrete() {
+    var area = num("cArea");
+    var thickIn = parseFloat($("cThick").value) || 4;
+    var cuFt = area * thickIn / 12;
+    var cuYd = cuFt / 27;
+    var bags = cuFt > 0 ? Math.ceil(cuFt / 0.6) : 0;
+    var gravel = $("cGravel").checked;
+    var gravelBags = gravel && area > 0 ? Math.ceil(area * (4 / 12) / 0.5) : 0;
+    var t = band(area / 25);
+    var html =
+      '<div>Concrete: <span class="big">' + fmtRaw(Math.round(cuYd * 100) / 100) + ' cu yd</span></div>' +
+      '<div>Or in bags: <span class="big">' + bags + '</span> × 80-lb bags</div>';
+    if (gravel) html += '<div>Gravel base (4 in): <span class="big">' + gravelBags + '</span> bags</div>';
+    if (area > 0) html += timeLine(t.lo, t.hi, "forming + pouring, rough estimate");
+    $("concreteResults").innerHTML = html;
+    return { bags: bags, gravelBags: gravelBags, gravel: gravel, area: area, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 8a. MULCH / GRAVEL ---------- */
+  function calcMulch() {
+    var area = num("mArea");
+    var depthIn = parseFloat($("mDepth").value) || 3;
+    var cuFt = area * depthIn / 12;
+    var cuYd = cuFt / 27;
+    var bags = cuFt > 0 ? Math.ceil(cuFt / 2) : 0;
+    var t = band(cuYd);
+    var html =
+      '<div>Volume: <span class="big">' + fmtRaw(Math.round(cuYd * 100) / 100) + ' cu yd</span> (' + Math.round(cuFt) + ' cu ft)</div>' +
+      '<div>Or in bags: <span class="big">' + bags + '</span> × 2 cu ft bags</div>';
+    if (area > 0) html += timeLine(t.lo, t.hi, "spreading");
+    $("mulchResults").innerHTML = html;
+    return { bags: bags, cuYd: cuYd, area: area, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 8b. DECK BOARDS ---------- */
+  function calcDeck() {
+    var area = num("dkArea");
+    var widthIn = parseFloat($("dkWidth").value) || 5.5;
+    var len = parseFloat($("dkLen").value) || 12;
+    var coverFt = (widthIn + 0.25) / 12;
+    var linFt = area > 0 ? area / coverFt : 0;
+    var boards = area > 0 ? Math.ceil(linFt * 1.1 / len) : 0;
+    var screws = Math.round(area * 3.5);
+    var lbs = screws / 350;
+    var t = band(area / 20);
+    var html =
+      '<div>Decking needed: ' + Math.round(linFt) + ' lin ft → buy <span class="big">' + boards + ' boards</span> (' + len + ' ft, includes 10% waste)</div>' +
+      '<div>Screws: about ' + screws.toLocaleString("en-US") + ' → <span class="big">' + round1(lbs) + ' lb</span> <span class="note">(about ' + Math.ceil(lbs) + ' × 1-lb boxes or ' + Math.ceil(lbs / 5) + ' × 5-lb boxes)</span></div>';
+    if (area > 0) html += timeLine(t.lo, t.hi, "laying deck boards");
+    $("deckResults").innerHTML = html;
+    return { boards: boards, len: len, lbs: lbs, area: area, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 9. WALLPAPER ---------- */
+  function calcWallpaper() {
+    var H = num("wpH", 8);
+    var cover = num("wpCover");
+    var effH = H - cover; if (effH < 0) effH = 0;
+    var accent = $("wpMode").value === "wall";
+    $("wpWallWrap").style.display = accent ? "" : "none";
+    var width = accent ? num("wpWallW") : num("wpPerim");
+    var area = width * effH - num("wpDoors") * 21 - num("wpWin") * 15;
+    if (area < 0) area = 0;
+    var rolls = area > 0 ? Math.ceil(area / 56) : 0;
+    var t = band(area / 50);
+    var html =
+      '<div>Wall area: <span class="big">' + Math.round(area) + ' sq ft</span></div>' +
+      (accent && width > 0 ? '<div class="note">One wall only: ' + fmtRaw(width) + ' ft wide.</div>' : '') +
+      (cover > 0 && effH > 0 ? '<div class="note">Paper figured from ' + fmtRaw(cover) + ' ft up to ' + fmtRaw(H) + ' ft — above the tile / wainscot.</div>' : '') +
+      '<div>Double rolls to buy: <span class="big">' + rolls + '</span> <span class="note">(56 usable sq ft each)</span></div>';
+    if (area > 0) html += timeLine(t.lo, t.hi, "hanging wallpaper");
+    $("wallpaperResults").innerHTML = html;
+    return { rolls: rolls, area: area, timeLo: t.lo, timeHi: t.hi };
+  }
+
+  /* ---------- 5/6. KITS (PLUMBING & ELECTRICAL) ---------- */
+  var KIT_DEFS = {
+    faucet:   { name: "Faucet swap", supplies: "2 supply lines, plumber's tape, silicone", cost: [15, 35], time: [0.75, 1.5] },
+    toilet:   { name: "Toilet refresh", supplies: "flapper, fill valve, wax ring, supply line", cost: [25, 45], time: [0.75, 1.25] },
+    shower:   { name: "Shower head swap", supplies: "shower head, plumber's tape", cost: [20, 80], time: [0.25, 0.5] },
+    ptrap:    { name: "P-trap replacement", supplies: "trap kit, washers", cost: [10, 25], time: [0.5, 1] },
+    disposal: { name: "Garbage disposal swap", supplies: "disposal unit, plumber's putty, cord kit", cost: [120, 280], time: [1, 1.75] },
+    fixture:  { name: "Light fixture swap", supplies: "fixture, wire nuts, bulbs", cost: [30, 200], time: [0.5, 1] },
+    fan:      { name: "Ceiling fan swap", supplies: "fan, brace if needed", cost: [80, 300], time: [1, 1.75] },
+    outlet:   { name: "Outlet or switch swap", supplies: "device, plate, electrical tape", cost: [3, 15], time: [0.25, 0.5], qtyId: "kQty-outlet", qtyWord: "devices" },
+    cover:    { name: "Cover plates only", supplies: "cover plates", cost: [1, 5], time: [0.05, 0.08], qtyId: "kQty-cover", qtyWord: "plates" },
+    dimmer:   { name: "Dimmer upgrade", supplies: "dimmer, plate", cost: [15, 35], time: [0.3, 0.6] },
+    detector: { name: "Smoke / CO detector", supplies: "detector", cost: [20, 50], time: [0.15, 0.3], qtyId: "kQty-detector", qtyWord: "units" }
+  };
+  function kitQty(key) {
+    var d = KIT_DEFS[key];
+    if (!d.qtyId) return 1;
+    var v = parseInt(num(d.qtyId, 1), 10);
+    return isNaN(v) || v < 1 ? 1 : v;
+  }
+  function syncKit(key) {
+    var d = KIT_DEFS[key];
+    removeListBySrc("kit-" + key);
+    removeTimeBySrc("kit-" + key);
+    if ($("kit-" + key).checked) {
+      var q = kitQty(key);
+      var suffix = q > 1 ? " × " + q : "";
+      shopList.push({ t: d.name + " supplies — " + d.supplies + suffix, src: "kit-" + key, c: Math.round((d.cost[0] + d.cost[1]) / 2 * q) });
+      timeItems.push({ label: d.name + suffix, lo: q4(d.time[0] * q), hi: q4(d.time[1] * q), src: "kit-" + key });
+    }
+    saveList(); saveTime(); renderList(); renderTime();
+  }
+  function calcKits() {
+    ["outlet", "detector"].forEach(function (key) {
+      var d = KIT_DEFS[key];
+      var q = kitQty(key);
+      var el = $("kitLine-" + key);
+      if (el) el.textContent = "For " + q + " " + d.qtyWord + ": supplies " + moneyRange(d.cost[0] * q, d.cost[1] * q) + " · time " + fmtRange(d.time[0] * q, d.time[1] * q);
+    });
+  }
+
+  /* ---------- 11. ROOM BUDGET GUIDE ---------- */
+  var BUDGET_ITEMS = [
+    { name: "Dresser", unit: "", b: [150, 400], m: [400, 900], s: [900, 2500], groups: ["bedroom", "kids"] },
+    { name: "Headboard", unit: "", b: [100, 300], m: [300, 700], s: [700, 2000], groups: ["bedroom"] },
+    { name: "Bed frame", unit: "", b: [120, 350], m: [350, 800], s: [800, 2200], groups: ["bedroom", "kids"] },
+    { name: "Nightstand", unit: "each", b: [50, 150], m: [150, 350], s: [350, 800], groups: ["bedroom", "kids"] },
+    { name: "Side table", unit: "each", b: [40, 120], m: [120, 300], s: [300, 700], groups: ["living", "kids"] },
+    { name: "Coffee table", unit: "", b: [80, 250], m: [250, 600], s: [600, 1800], groups: ["living"] },
+    { name: "Sofa", unit: "", b: [400, 1000], m: [1000, 2500], s: [2500, 6000], groups: ["living"] },
+    { name: "Accent chair", unit: "", b: [100, 300], m: [300, 700], s: [700, 1800], groups: ["living"] },
+    { name: "Lamp", unit: "each", b: [25, 75], m: [75, 200], s: [200, 600], groups: ["bedroom", "living", "kids"] },
+    { name: "Rug", unit: "", b: [50, 200], m: [200, 600], s: [600, 2000], groups: ["bedroom", "living", "kids"] },
+    { name: "Bookshelf / shelving unit", unit: "", b: [60, 200], m: [200, 500], s: [500, 1500], groups: ["living", "kids"] },
+    { name: "Desk", unit: "", b: [80, 250], m: [250, 600], s: [600, 1600], groups: ["kids"] },
+    { name: "Dining table", unit: "", b: [150, 450], m: [450, 1000], s: [1000, 3000], groups: [] },
+    { name: "Dining chair", unit: "each", b: [40, 120], m: [120, 300], s: [300, 800], groups: [] },
+    { name: "TV stand / console", unit: "", b: [80, 250], m: [250, 600], s: [600, 1600], groups: ["living"] },
+    { name: "Mirror", unit: "", b: [30, 100], m: [100, 300], s: [300, 900], groups: ["bedroom", "living"] },
+    { name: "Curtains", unit: "per window, pair + rod", b: [40, 120], m: [120, 300], s: [300, 800], groups: ["bedroom", "living"] },
+    { name: "Storage bins & baskets", unit: "set", b: [25, 75], m: [75, 150], s: [150, 400], groups: ["bedroom", "living", "kids"] }
+  ];
+
+  function stepperHTML(prefix, i, ariaName) {
+    return '<div class="stepper">' +
+      '<button type="button" data-step="-1" data-prefix="' + prefix + '" data-idx="' + i + '" aria-label="one less">−</button>' +
+      '<input type="number" id="' + prefix + '-' + i + '" min="0" value="0" inputmode="numeric" aria-label="quantity for ' + ariaName + '" />' +
+      '<button type="button" data-step="1" data-prefix="' + prefix + '" data-idx="' + i + '" aria-label="one more">+</button>' +
+    '</div>';
+  }
+  function stepperWire(host) {
+    host.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-step]");
+      if (!btn) return;
+      var input = $(btn.getAttribute("data-prefix") + "-" + btn.getAttribute("data-idx"));
+      var v = parseInt(input.value, 10);
+      if (isNaN(v)) v = 0;
+      v += parseInt(btn.getAttribute("data-step"), 10);
+      if (v < 0) v = 0;
+      input.value = v;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  function buildBudget() {
+    var host = $("budgetItems");
+    var html = "";
+    BUDGET_ITEMS.forEach(function (item, i) {
+      html += '<div class="item-row" id="brow-' + i + '" data-groups="' + item.groups.join(" ") + '">' +
+        '<div class="item-head">' +
+          '<div><span class="item-name">' + item.name + '</span>' +
+          (item.unit ? ' <span class="item-unit">(' + item.unit + ')</span>' : '') + '</div>' +
+          stepperHTML("qty", i, item.name) +
+        '</div>' +
+        '<div class="item-ranges">Budget ' + moneyRange(item.b[0], item.b[1]) + ' &nbsp;·&nbsp; Mid ' + moneyRange(item.m[0], item.m[1]) + ' &nbsp;·&nbsp; Splurge ' + moneyRange(item.s[0], item.s[1]) + '</div>' +
+        '<div class="item-line" id="bline-' + i + '"></div>' +
+      '</div>';
+    });
+    host.innerHTML = html;
+    stepperWire(host);
+  }
+
+  function calcBudget() {
+    var tot = { b: [0, 0], m: [0, 0], s: [0, 0] };
+    BUDGET_ITEMS.forEach(function (item, i) {
+      var q = num("qty-" + i);
+      ["b", "m", "s"].forEach(function (tier) {
+        tot[tier][0] += q * item[tier][0];
+        tot[tier][1] += q * item[tier][1];
+      });
+      var line = $("bline-" + i);
+      if (line) line.textContent = q > 0 ? "Mid tier for " + q + ": " + moneyRange(q * item.m[0], q * item.m[1]) : "";
+    });
+    $("budgetTotals").innerHTML =
+      '<div>All-Budget total: <span class="big">' + moneyRange(tot.b[0], tot.b[1]) + '</span></div>' +
+      '<div>All-Mid total: <span class="big">' + moneyRange(tot.m[0], tot.m[1]) + '</span></div>' +
+      '<div>All-Splurge total: <span class="big">' + moneyRange(tot.s[0], tot.s[1]) + '</span></div>';
+    return tot;
+  }
+
+  function applyPreset(room) {
+    var rows = document.querySelectorAll(".item-row");
+    var first = null;
+    rows.forEach(function (row) {
+      var groups = (row.getAttribute("data-groups") || "").split(" ");
+      var hit = groups.indexOf(room) !== -1;
+      row.classList.toggle("suggested", hit);
+      if (hit && !first) first = row;
+    });
+    if (first) first.scrollIntoView({ block: "start" });
+  }
+
+  /* ---------- 10. SMALL UPGRADES ---------- */
+  var UPGRADES = [
+    { name: "Hang curtain rod", unit: "per window", time: [0.3, 0.5], supplies: "Curtain rod + brackets" },
+    { name: "Hang pictures / art", unit: "per piece", time: [0.15, 0.3], supplies: "Picture hooks / anchors" },
+    { name: "Caulk tub or shower", unit: "per tub / shower", time: [0.5, 1], supplies: "Silicone caulk — 1 tube" },
+    { name: "Paint a door", unit: "per side", time: [0.5, 0.75], supplies: "Paint + painter's tape (door)" },
+    { name: "Swap door hardware", unit: "per door", time: [0.2, 0.4], supplies: "Knob / lever set" },
+    { name: "Assemble furniture — dresser", unit: "", time: [1, 2], supplies: "Felt pads + wall anchor kit (tip-over safety)" },
+    { name: "Assemble furniture — nightstand", unit: "", time: [0.5, 1], supplies: "Felt pads" },
+    { name: "Assemble furniture — bed frame", unit: "", time: [0.75, 1.5], supplies: "Felt pads" },
+    { name: "Assemble furniture — bookshelf", unit: "", time: [0.75, 1.5], supplies: "Felt pads + wall anchor kit (tip-over safety)" },
+    { name: "Assemble furniture — desk", unit: "", time: [1, 2], supplies: "Felt pads + cable clips" },
+    { name: "Organize a closet", unit: "", time: [1, 3], supplies: "Bins + matching hangers, as planned" },
+    { name: "Organize kitchen cabinets", unit: "", time: [2, 4], supplies: "Cabinet organizers — risers, turntables, bins" },
+    { name: "Organize a whole room", unit: "", time: [3, 6], supplies: "Storage bins, baskets, labels, as planned" }
+  ];
+  function buildUpgrades() {
+    var host = $("upgradeItems");
+    var html = "";
+    UPGRADES.forEach(function (u, i) {
+      html += '<div class="item-row">' +
+        '<div class="item-head">' +
+          '<div><span class="item-name">' + u.name + '</span>' +
+          (u.unit ? ' <span class="item-unit">(' + u.unit + ')</span>' : '') + '</div>' +
+          stepperHTML("su", i, u.name) +
+        '</div>' +
+        '<div class="item-ranges">Time each: ' + fmtRange(u.time[0], u.time[1]) + '<br />Supplies: ' + u.supplies + '</div>' +
+        '<div class="item-line" id="suline-' + i + '"></div>' +
+      '</div>';
+    });
+    host.innerHTML = html;
+    stepperWire(host);
+  }
+  function calcUpgrades() {
+    var lo = 0, hi = 0, any = false;
+    UPGRADES.forEach(function (u, i) {
+      var q = num("su-" + i);
+      if (q > 0) { any = true; lo += u.time[0] * q; hi += u.time[1] * q; }
+      var line = $("suline-" + i);
+      if (line) line.textContent = q > 0 ? "For " + q + ": " + fmtRange(u.time[0] * q, u.time[1] * q) : "";
+    });
+    $("upgradeResults").innerHTML = any
+      ? '<div>Selected upgrades total: <span class="big">' + fmtRange(q4(lo), q4(hi)) + '</span></div>'
+      : '<div class="note">Set a quantity on any job above to see its time here.</div>';
+    return { lo: lo, hi: hi, any: any };
+  }
+
+  /* ---------- ROOM LAYOUT (2D) ---------- */
+  var LAYOUT_KEY = "shiftSupplyLayout";
+  var LAYOUT_DEFS = [
+    { name: "Bed", w: 5, d: 6.7 },
+    { name: "Dresser", w: 4.5, d: 1.5 },
+    { name: "Nightstand", w: 2, d: 1.5, short: "Nightstd" },
+    { name: "Desk", w: 4, d: 2 },
+    { name: "Bookshelf", w: 3, d: 1 },
+    { name: "Sofa", w: 7, d: 3 },
+    { name: "Accent chair", w: 2.5, d: 2.5, short: "Chair" },
+    { name: "Coffee table", w: 4, d: 2, short: "Coffee tbl" },
+    { name: "Side table", w: 2, d: 2, short: "Side tbl" },
+    { name: "Dining table", w: 5, d: 3, short: "Dining tbl" },
+    { name: "Dining chair", w: 1.5, d: 1.5, short: "Chair" },
+    { name: "TV stand", w: 5, d: 1.5 },
+    { name: "Rug", w: 5, d: 8 },
+    { name: "Lamp", w: 1, d: 1 },
+    { name: "Storage bins", w: 2, d: 1.5, short: "Bins" },
+    { name: "Headboard", w: 5, d: 0.5 },
+    { name: "Mirror", w: 3, d: 0.5 }
+  ];
+  var LAYOUT_COLORS = ["#f4ede2", "#f4ede2", "#e8dccb", "#fff3d6", "#eee0d2", "#f7e8d5", "#e8dccb", "#f3e3d3"];
+
+  var layoutState = { items: [], nextId: 1 };
+  try {
+    var savedLayout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "null");
+    if (savedLayout && Array.isArray(savedLayout.items)) {
+      layoutState.items = savedLayout.items.filter(function (it) {
+        return it && typeof it.name === "string" &&
+          isFinite(it.w) && isFinite(it.d) && isFinite(it.x) && isFinite(it.y);
+      });
+      if (isFinite(savedLayout.nextId) && savedLayout.nextId > 1) layoutState.nextId = savedLayout.nextId;
+    }
+  } catch (e) {}
+  var layoutSel = null;
+
+  function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layoutState)); } catch (e) {} }
+  function roomDims() {
+    var L = num("layL", 12), W = num("layW", 12);
+    if (!(L >= 1)) L = 12;
+    if (!(W >= 1)) W = 12;
+    return { L: Math.min(L, 80), W: Math.min(W, 80) };
+  }
+  function snapQ(v) { return Math.round(v * 4) / 4; }
+  function clampLayoutItem(it, dims) {
+    it.x = Math.min(Math.max(it.x, 0), Math.max(dims.L - it.w, 0));
+    it.y = Math.min(Math.max(it.y, 0), Math.max(dims.W - it.d, 0));
+  }
+  function findLayoutItem(id) {
+    var found = null;
+    layoutState.items.forEach(function (it) { if (it.id === id) found = it; });
+    return found;
+  }
+
+  function renderLayoutRoom() {
+    var dims = roomDims();
+    var room = $("layoutRoom");
+    room.style.aspectRatio = dims.L + " / " + dims.W;
+    room.style.backgroundSize = (100 / dims.L) + "% " + (100 / dims.W) + "%";
+    room.innerHTML = "";
+    layoutState.items.forEach(function (it) {
+      clampLayoutItem(it, dims);
+      var el = document.createElement("div");
+      el.className = "layout-item" + (it.id === layoutSel ? " selected" : "");
+      el.style.left = (it.x / dims.L * 100) + "%";
+      el.style.top = (it.y / dims.W * 100) + "%";
+      el.style.width = (it.w / dims.L * 100) + "%";
+      el.style.height = (it.d / dims.W * 100) + "%";
+      el.style.background = it.color || LAYOUT_COLORS[0];
+      el.textContent = (it.w < 2.25 && it.short) ? it.short : it.name;
+      el.setAttribute("data-lid", it.id);
+      room.appendChild(el);
+    });
+    $("layoutScale").textContent = "Room: " + fmtRaw(dims.L) + " × " + fmtRaw(dims.W) +
+      " ft · each grid square is 1 ft · drag pieces to move them, tap one to select it.";
+    $("layoutTools").style.display = layoutSel ? "flex" : "none";
+  }
+  function renderLayoutList() {
+    var ul = $("layoutList");
+    ul.innerHTML = "";
+    layoutState.items.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = "layout-row" + (it.id === layoutSel ? " selected" : "");
+      li.setAttribute("data-lid", it.id);
+      var span = document.createElement("span");
+      span.textContent = it.name + " — " + fmtRaw(it.w) + " × " + fmtRaw(it.d) + " ft";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "×";
+      btn.setAttribute("aria-label", "remove " + it.name);
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        removeLayoutItem(it.id);
+      });
+      li.addEventListener("click", function () {
+        layoutSel = it.id;
+        renderLayout();
+      });
+      li.appendChild(span);
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    $("layoutEmpty").style.display = layoutState.items.length ? "none" : "block";
+  }
+  function renderLayout() { renderLayoutRoom(); renderLayoutList(); }
+  function paintLayoutSelection() {
+    document.querySelectorAll("#layoutRoom .layout-item").forEach(function (el) {
+      el.classList.toggle("selected", parseInt(el.getAttribute("data-lid"), 10) === layoutSel);
+    });
+    document.querySelectorAll("#layoutList .layout-row").forEach(function (li) {
+      li.classList.toggle("selected", parseInt(li.getAttribute("data-lid"), 10) === layoutSel);
+    });
+    $("layoutTools").style.display = layoutSel ? "flex" : "none";
+  }
+
+  function addLayoutItem(def) {
+    var dims = roomDims();
+    var id = layoutState.nextId;
+    var off = (layoutState.items.length % 5) * 0.25;
+    var it = {
+      id: id,
+      name: def.name,
+      short: def.short || null,
+      w: def.w, d: def.d,
+      x: snapQ((dims.L - def.w) / 2 + off),
+      y: snapQ((dims.W - def.d) / 2 + off),
+      color: LAYOUT_COLORS[(id - 1) % LAYOUT_COLORS.length]
+    };
+    layoutState.nextId = id + 1;
+    clampLayoutItem(it, dims);
+    layoutState.items.push(it);
+    layoutSel = it.id;
+    saveLayout();
+    renderLayout();
+  }
+  function removeLayoutItem(id) {
+    layoutState.items = layoutState.items.filter(function (it) { return it.id !== id; });
+    if (layoutSel === id) layoutSel = null;
+    saveLayout();
+    renderLayout();
+  }
+
+  function initLayout() {
+    var pal = $("layoutPalette");
+    LAYOUT_DEFS.forEach(function (def) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn soft small";
+      b.textContent = def.name + " " + fmtRaw(def.w) + "×" + fmtRaw(def.d);
+      b.addEventListener("click", function () { addLayoutItem(def); });
+      pal.appendChild(b);
+    });
+
+    var room = $("layoutRoom");
+    var drag = null;
+    room.addEventListener("pointerdown", function (e) {
+      if (!e.target.closest) return;
+      var el = e.target.closest(".layout-item");
+      if (!el) return;
+      e.preventDefault();
+      var it = findLayoutItem(parseInt(el.getAttribute("data-lid"), 10));
+      if (!it) return;
+      layoutSel = it.id;
+      paintLayoutSelection();
+      var dims = roomDims();
+      drag = {
+        id: it.id, el: el,
+        startX: e.clientX, startY: e.clientY,
+        origX: it.x, origY: it.y,
+        pxFtX: room.clientWidth / dims.L,
+        pxFtY: room.clientHeight / dims.W
+      };
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    room.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var it = findLayoutItem(drag.id);
+      if (!it) { drag = null; return; }
+      var dims = roomDims();
+      it.x = snapQ(drag.origX + (e.clientX - drag.startX) / drag.pxFtX);
+      it.y = snapQ(drag.origY + (e.clientY - drag.startY) / drag.pxFtY);
+      clampLayoutItem(it, dims);
+      drag.el.style.left = (it.x / dims.L * 100) + "%";
+      drag.el.style.top = (it.y / dims.W * 100) + "%";
+    });
+    function endDrag() {
+      if (!drag) return;
+      drag = null;
+      saveLayout();
+      renderLayoutList();
+    }
+    room.addEventListener("pointerup", endDrag);
+    room.addEventListener("pointercancel", endDrag);
+
+    $("layL").addEventListener("input", renderLayout);
+    $("layW").addEventListener("input", renderLayout);
+
+    $("layRotate").addEventListener("click", function () {
+      var it = findLayoutItem(layoutSel);
+      if (!it) return;
+      var tmp = it.w; it.w = it.d; it.d = tmp;
+      clampLayoutItem(it, roomDims());
+      saveLayout();
+      renderLayout();
+    });
+    $("layDup").addEventListener("click", function () {
+      var src = findLayoutItem(layoutSel);
+      if (!src) return;
+      var id = layoutState.nextId;
+      var copy = {
+        id: id, name: src.name, short: src.short,
+        w: src.w, d: src.d,
+        x: snapQ(src.x + 0.5), y: snapQ(src.y + 0.5),
+        color: src.color
+      };
+      layoutState.nextId = id + 1;
+      clampLayoutItem(copy, roomDims());
+      layoutState.items.push(copy);
+      layoutSel = copy.id;
+      saveLayout();
+      renderLayout();
+    });
+    $("layRemoveSel").addEventListener("click", function () {
+      if (layoutSel) removeLayoutItem(layoutSel);
+    });
+    $("clearLayout").addEventListener("click", function () {
+      layoutState.items = [];
+      layoutSel = null;
+      saveLayout();
+      renderLayout();
+    });
+    $("addLayoutList").addEventListener("click", function () {
+      var lines = layoutState.items.map(function (it) {
+        return it.name + " — " + fmtRaw(it.w) + " × " + fmtRaw(it.d) + " ft (from room layout)";
+      });
+      addToList(lines);
+    });
+
+    renderLayout();
+  }
+
+  /* ---------- PERSIST INPUTS ---------- */
+  var INPUT_KEY = "supplyShiftInputs";
+  function saveInputs() {
+    var data = {};
+    document.querySelectorAll("input, select").forEach(function (el) {
+      if (!el.id) return;
+      data[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    try { localStorage.setItem(INPUT_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  function restoreInputs() {
+    var data = {};
+    try { data = JSON.parse(localStorage.getItem(INPUT_KEY) || "{}"); } catch (e) {}
+    document.querySelectorAll("input, select").forEach(function (el) {
+      if (!el.id || !(el.id in data)) return;
+      if (el.type === "checkbox") el.checked = !!data[el.id];
+      else el.value = data[el.id];
+    });
+  }
+
+  /* ---------- ACCORDIONS ---------- */
+  var ACC_KEY = "shiftSupplyAcc2";
+  function saveAcc() {
+    var state = {};
+    document.querySelectorAll("section.acc").forEach(function (sec) {
+      state[sec.id] = sec.classList.contains("closed");
+    });
+    try { localStorage.setItem(ACC_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function initAccordions() {
+    var state = null;
+    try { state = JSON.parse(localStorage.getItem(ACC_KEY) || "null"); } catch (e) {}
+    document.querySelectorAll("section.acc").forEach(function (sec) {
+      if (state && sec.id in state) {
+        sec.classList.toggle("closed", !!state[sec.id]);
+        var head = sec.querySelector(".acc-head");
+        if (head) head.setAttribute("aria-expanded", state[sec.id] ? "false" : "true");
+      }
+    });
+    document.querySelectorAll(".acc-head").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var sec = btn.closest(".acc");
+        sec.classList.toggle("closed");
+        btn.setAttribute("aria-expanded", sec.classList.contains("closed") ? "false" : "true");
+        saveAcc();
+      });
+    });
+  }
+
+  /* ---------- WIRING ---------- */
+  function calcAll() {
+    calcPaint(); calcBoards(); calcShelf(); calcStuds(); calcDrywall();
+    calcTile(); calcLVP(); calcConcrete(); calcMulch(); calcDeck(); calcWallpaper();
+    calcKits(); calcBudget(); calcUpgrades(); renderTime();
+  }
+  document.addEventListener("input", function () { saveInputs(); calcAll(); });
+  document.addEventListener("change", function () { saveInputs(); calcAll(); });
+
+  document.querySelectorAll("button[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-preset")); });
+  });
+
+  Object.keys(KIT_DEFS).forEach(function (key) {
+    $("kit-" + key).addEventListener("change", function () { syncKit(key); });
+    var d = KIT_DEFS[key];
+    if (d.qtyId) {
+      $(d.qtyId).addEventListener("input", function () {
+        if ($("kit-" + key).checked) syncKit(key);
+      });
+    }
+  });
+  $("timeBuffer").addEventListener("change", renderTime);
+
+  $("addPaint").addEventListener("click", function () {
+    var r = calcPaint();
+    var lines = [];
+    var costs = [];
+    if (r.paintBuy > 0) { lines.push("Interior paint — " + r.paintBuy + " gal"); costs.push(r.costPaint); }
+    if (r.usePrimer && r.primerBuy > 0) { lines.push("Primer — " + r.primerBuy + " gal"); costs.push(r.costPrimer); }
+    addToList(lines, null, costs);
+    if (r.area > 0) addTime("Paint — " + Math.round(r.area) + " sq ft, " + r.coats + (r.coats === 1 ? " coat" : " coats"), r.timeLo, r.timeHi);
+  });
+  $("addBoards").addEventListener("click", function () {
+    var r = calcBoards();
+    if (r.boards > 0) {
+      addToList(["Lumber " + r.sizeKey + " × " + r.len + " ft — " + r.boards + " boards"]);
+      addTime("Shelving install — " + round1(r.lf) + " lin ft of boards", r.timeLo, r.timeHi);
+    }
+  });
+  $("addShelf").addEventListener("click", function () {
+    var r = calcShelf();
+    if (r.brackets > 0) {
+      addToList([
+        "Shelf brackets — " + r.brackets,
+        "Screws (shelf hardware) — " + r.screws,
+        "Wall anchors — " + r.anchors
+      ]);
+      addTime("Hang shelf brackets — " + r.brackets + " brackets", r.timeLo, r.timeHi);
+    }
+  });
+  $("addStuds").addEventListener("click", function () {
+    var r = calcStuds();
+    if (r.studs > 0) {
+      addToList([
+        "Studs — " + r.studs,
+        "Plate lumber — " + round1(r.plates) + " lin ft"
+      ]);
+      addTime("Stud wall framing — " + round1(r.lenFt) + " ft wall", r.timeLo, r.timeHi);
+    }
+  });
+  $("addDrywall").addEventListener("click", function () {
+    var r = calcDrywall();
+    var lines = [];
+    if (r.sheets > 0) lines.push("Drywall sheets " + r.sheetLabel + " — " + r.sheets);
+    if (r.lbs > 0) lines.push("Drywall screws — " + r.lbs + " lb");
+    if (r.pails > 0) lines.push("Joint compound 4.5-gal pails — " + r.pails);
+    if (r.tape > 0) lines.push("Drywall tape 250 ft rolls — " + r.tape);
+    addToList(lines);
+    if (r.sheets > 0) addTime("Drywall hang + finish — " + r.sheets + " sheets", r.timeLo, r.timeHi);
+  });
+  $("addTile").addEventListener("click", function () {
+    var r = calcTile();
+    if (r.tiles > 0) {
+      addToList([
+        "Tile — " + r.tiles.toLocaleString("en-US") + " tiles",
+        "Thinset 50-lb bags — " + r.thinset,
+        "Grout bags — " + r.grout
+      ]);
+      addTime("Tile setting — " + Math.round(r.area) + " sq ft", r.timeLo, r.timeHi);
+    }
+  });
+  $("addLVP").addEventListener("click", function () {
+    var r = calcLVP();
+    if (r.boxes > 0) {
+      addToList([
+        "LVP / laminate flooring — " + r.boxes + " boxes",
+        "Underlayment 100 sq ft rolls — " + r.rolls
+      ]);
+      addTime("Flooring install — " + Math.round(r.area) + " sq ft", r.timeLo, r.timeHi);
+    }
+  });
+  $("addConcrete").addEventListener("click", function () {
+    var r = calcConcrete();
+    if (r.bags > 0) {
+      var lines = ["Concrete 80-lb bags — " + r.bags];
+      if (r.gravel && r.gravelBags > 0) lines.push("Gravel base bags — " + r.gravelBags);
+      addToList(lines);
+      addTime("Concrete — " + Math.round(r.area) + " sq ft small pour", r.timeLo, r.timeHi);
+    }
+  });
+  $("addMulch").addEventListener("click", function () {
+    var r = calcMulch();
+    if (r.bags > 0) {
+      addToList(["Mulch / gravel 2 cu ft bags — " + r.bags + " (or " + fmtRaw(Math.round(r.cuYd * 100) / 100) + " cu yd bulk)"]);
+      addTime("Spreading mulch / gravel — " + Math.round(r.area) + " sq ft", r.timeLo, r.timeHi);
+    }
+  });
+  $("addDeck").addEventListener("click", function () {
+    var r = calcDeck();
+    if (r.boards > 0) {
+      addToList([
+        "Deck boards " + r.len + " ft — " + r.boards,
+        "Deck screws — " + round1(r.lbs) + " lb"
+      ]);
+      addTime("Deck boards — " + Math.round(r.area) + " sq ft", r.timeLo, r.timeHi);
+    }
+  });
+  $("wpMode").addEventListener("change", function () { calcWallpaper(); });
+
+  $("addWallpaper").addEventListener("click", function () {
+    var r = calcWallpaper();
+    if (r.rolls > 0) {
+      addToList(["Wallpaper double rolls — " + r.rolls]);
+      addTime("Wallpaper hanging — " + Math.round(r.area) + " sq ft", r.timeLo, r.timeHi);
+    }
+  });
+  $("addUpgrades").addEventListener("click", function () {
+    var lines = [];
+    UPGRADES.forEach(function (u, i) {
+      var q = num("su-" + i);
+      if (q > 0) {
+        lines.push(u.supplies + " — " + q + " (" + u.name.toLowerCase() + ")");
+        addTime(u.name + " × " + q, u.time[0] * q, u.time[1] * q);
+      }
+    });
+    addToList(lines);
+  });
+  $("addBudget").addEventListener("click", function () {
+    var tot = calcBudget();
+    if (tot.m[1] > 0) addToList(["Room furnishings budget (Mid tier) — " + moneyRange(tot.m[0], tot.m[1])], null, [Math.round((tot.m[0] + tot.m[1]) / 2)]);
+  });
+
+  $("sheetClose").addEventListener("click", hideSheet);
+  $("sheetKeep").addEventListener("click", hideSheet);
+  $("sheetBackdrop").addEventListener("click", hideSheet);
+  $("sheetView").addEventListener("click", function () {
+    hideSheet();
+    var el = $("sec-list");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  $("clearTime").addEventListener("click", function () {
+    timeItems = [];
+    saveTime(); renderTime();
+  });
+  $("clearList").addEventListener("click", function () {
+    shopList = [];
+    saveList(); renderList();
+    $("copyNote").textContent = "";
+  });
+  $("copyList").addEventListener("click", function () {
+    var text = shopList.map(function (x) { return x.t; }).join("\n");
+    var note = $("copyNote");
+    if (!text) { note.textContent = "The list is empty — nothing to copy yet."; return; }
+    function done() { note.textContent = "Copied! Paste it anywhere — a text, a note, an estimate."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- INIT ---------- */
+  buildBudget();
+  buildUpgrades();
+  restoreInputs();
+  initLayout();
+  initAccordions();
+  renderList();
+  renderTime();
+  calcAll();
+})();
+</script>
+</body>
+</html>
