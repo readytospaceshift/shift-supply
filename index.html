@@ -1252,19 +1252,19 @@
 
   /* ---------- 10. SMALL UPGRADES ---------- */
   var UPGRADES = [
-    { name: "Hang curtain rod", unit: "per window", time: [0.3, 0.5], supplies: "Curtain rod + brackets" },
-    { name: "Hang pictures / art", unit: "per piece", time: [0.15, 0.3], supplies: "Picture hooks / anchors" },
-    { name: "Caulk tub or shower", unit: "per tub / shower", time: [0.5, 1], supplies: "Silicone caulk — 1 tube" },
-    { name: "Paint a door", unit: "per side", time: [0.5, 0.75], supplies: "Paint + painter's tape (door)" },
-    { name: "Swap door hardware", unit: "per door", time: [0.2, 0.4], supplies: "Knob / lever set" },
-    { name: "Assemble furniture — dresser", unit: "", time: [1, 2], supplies: "Felt pads + wall anchor kit (tip-over safety)" },
-    { name: "Assemble furniture — nightstand", unit: "", time: [0.5, 1], supplies: "Felt pads" },
-    { name: "Assemble furniture — bed frame", unit: "", time: [0.75, 1.5], supplies: "Felt pads" },
-    { name: "Assemble furniture — bookshelf", unit: "", time: [0.75, 1.5], supplies: "Felt pads + wall anchor kit (tip-over safety)" },
-    { name: "Assemble furniture — desk", unit: "", time: [1, 2], supplies: "Felt pads + cable clips" },
-    { name: "Organize a closet", unit: "", time: [1, 3], supplies: "Bins + matching hangers, as planned" },
-    { name: "Organize kitchen cabinets", unit: "", time: [2, 4], supplies: "Cabinet organizers — risers, turntables, bins" },
-    { name: "Organize a whole room", unit: "", time: [3, 6], supplies: "Storage bins, baskets, labels, as planned" }
+    { name: "Hang curtain rod", unit: "per window", time: [0.3, 0.5], supplies: "Curtain rod + brackets", cost: [15, 60] },
+    { name: "Hang pictures / art", unit: "per piece", time: [0.15, 0.3], supplies: "Picture hooks / anchors", cost: [3, 10] },
+    { name: "Caulk tub or shower", unit: "per tub / shower", time: [0.5, 1], supplies: "Silicone caulk — 1 tube", cost: [6, 12] },
+    { name: "Paint a door", unit: "per side", time: [0.5, 0.75], supplies: "Paint + painter's tape (door)", cost: [15, 40] },
+    { name: "Swap door hardware", unit: "per door", time: [0.2, 0.4], supplies: "Knob / lever set", cost: [15, 60] },
+    { name: "Assemble furniture — dresser", unit: "", time: [1, 2], supplies: "Felt pads + wall anchor kit (tip-over safety)", cost: [10, 25] },
+    { name: "Assemble furniture — nightstand", unit: "", time: [0.5, 1], supplies: "Felt pads", cost: [5, 10] },
+    { name: "Assemble furniture — bed frame", unit: "", time: [0.75, 1.5], supplies: "Felt pads", cost: [5, 10] },
+    { name: "Assemble furniture — bookshelf", unit: "", time: [0.75, 1.5], supplies: "Felt pads + wall anchor kit (tip-over safety)", cost: [10, 25] },
+    { name: "Assemble furniture — desk", unit: "", time: [1, 2], supplies: "Felt pads + cable clips", cost: [10, 20] },
+    { name: "Organize a closet", unit: "", time: [1, 3], supplies: "Bins + matching hangers, as planned", cost: [40, 150] },
+    { name: "Organize kitchen cabinets", unit: "", time: [2, 4], supplies: "Cabinet organizers — risers, turntables, bins", cost: [40, 150] },
+    { name: "Organize a whole room", unit: "", time: [3, 6], supplies: "Storage bins, baskets, labels, as planned", cost: [50, 200] }
   ];
   function buildUpgrades() {
     var host = $("upgradeItems");
@@ -1276,7 +1276,7 @@
           (u.unit ? ' <span class="item-unit">(' + u.unit + ')</span>' : '') + '</div>' +
           stepperHTML("su", i, u.name) +
         '</div>' +
-        '<div class="item-ranges">Time each: ' + fmtRange(u.time[0], u.time[1]) + '<br />Supplies: ' + u.supplies + '</div>' +
+        '<div class="item-ranges">Time each: ' + fmtRange(u.time[0], u.time[1]) + '<br />Supplies: ' + u.supplies + ' — est. ' + moneyRange(u.cost[0], u.cost[1]) + ' each</div>' +
         '<div class="item-line" id="suline-' + i + '"></div>' +
       '</div>';
     });
@@ -1284,15 +1284,15 @@
     stepperWire(host);
   }
   function calcUpgrades() {
-    var lo = 0, hi = 0, any = false;
+    var lo = 0, hi = 0, clo = 0, chi = 0, any = false;
     UPGRADES.forEach(function (u, i) {
       var q = num("su-" + i);
-      if (q > 0) { any = true; lo += u.time[0] * q; hi += u.time[1] * q; }
+      if (q > 0) { any = true; lo += u.time[0] * q; hi += u.time[1] * q; clo += u.cost[0] * q; chi += u.cost[1] * q; }
       var line = $("suline-" + i);
-      if (line) line.textContent = q > 0 ? "For " + q + ": " + fmtRange(u.time[0] * q, u.time[1] * q) : "";
+      if (line) line.textContent = q > 0 ? "For " + q + ": " + fmtRange(u.time[0] * q, u.time[1] * q) + " · supplies est. " + moneyRange(u.cost[0] * q, u.cost[1] * q) : "";
     });
     $("upgradeResults").innerHTML = any
-      ? '<div>Selected upgrades total: <span class="big">' + fmtRange(q4(lo), q4(hi)) + '</span></div>'
+      ? '<div>Selected upgrades total: <span class="big">' + fmtRange(q4(lo), q4(hi)) + '</span></div><div>Supplies estimate: <span class="big">' + moneyRange(clo, chi) + '</span></div>'
       : '<div class="note">Set a quantity on any job above to see its time here.</div>';
     return { lo: lo, hi: hi, any: any };
   }
@@ -1750,7 +1750,7 @@
     UPGRADES.forEach(function (u, i) {
       var q = num("su-" + i);
       if (q > 0) {
-        lines.push(u.supplies + " — " + q + " (" + u.name.toLowerCase() + ")");
+        lines.push(u.supplies + " — " + q + " (" + u.name.toLowerCase() + ") — est. " + moneyRange(u.cost[0] * q, u.cost[1] * q));
         addTime(u.name + " × " + q, u.time[0] * q, u.time[1] * q);
       }
     });
