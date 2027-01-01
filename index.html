@@ -258,6 +258,7 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  .layout-item.indent{background-image:repeating-linear-gradient(45deg,rgba(96,40,16,.18) 0 6px,transparent 6px 12px)!important;border-style:dashed}
   .layout-item.selected { outline: 3px solid #c4883e; outline-offset: 1px; z-index: 3; }
   .lay-size { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #602810; }
   .lay-size .btn { min-width: 34px; }
@@ -625,7 +626,7 @@
   <section class="card acc closed" id="sec-layout">
     <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Room Layout (2D)</span><span class="acc-chev"></span></button>
     <div class="acc-body">
-    <p class="hint">Sketch the room from above while you talk it through — set the size, tap pieces to drop them in, then drag them into place.</p>
+    <p class="hint">Sketch the room from above while you talk it through — set the size, tap pieces to drop them in, then drag them into place. Room not square? Add an Indention, drag it to the weird spot, and resize it with the + / − buttons to match.</p>
     <div class="grid">
       <label class="field"><span>Room length (ft)</span><input type="number" id="layL" inputmode="decimal" min="1" value="12" /></label>
       <label class="field"><span>Room width (ft)</span><input type="number" id="layW" inputmode="decimal" min="1" value="12" /></label>
@@ -1322,7 +1323,8 @@
     { name: "Wall", w: 6, d: 0.5 },
     { name: "Door", w: 3, d: 0.5 },
     { name: "Window", w: 3, d: 0.5 },
-    { name: "Closet", w: 6, d: 2 }
+    { name: "Closet", w: 6, d: 2 },
+    { name: "Indention", w: 3, d: 2, short: "Indent", indent: true }
   ];
   var LAYOUT_COLORS = ["#f4ede2", "#f4ede2", "#e8dccb", "#fff3d6", "#eee0d2", "#f7e8d5", "#e8dccb", "#f3e3d3"];
 
@@ -1366,7 +1368,7 @@
     layoutState.items.forEach(function (it) {
       clampLayoutItem(it, dims);
       var el = document.createElement("div");
-      el.className = "layout-item" + (it.id === layoutSel ? " selected" : "");
+      el.className = "layout-item" + (it.indent ? " indent" : "") + (it.id === layoutSel ? " selected" : "");
       el.style.left = (it.x / dims.L * 100) + "%";
       el.style.top = (it.y / dims.W * 100) + "%";
       el.style.width = (it.w / dims.L * 100) + "%";
@@ -1444,6 +1446,7 @@
       id: id,
       name: def.name,
       short: def.short || null,
+      indent: !!def.indent,
       w: def.w, d: def.d,
       x: snapQ((dims.L - def.w) / 2 + off),
       y: snapQ((dims.W - def.d) / 2 + off),
@@ -1557,7 +1560,7 @@
       renderLayout();
     });
     $("addLayoutList").addEventListener("click", function () {
-      var lines = layoutState.items.map(function (it) {
+      var lines = layoutState.items.filter(function (it) { return ["Indention","Wall","Door","Window","Closet"].indexOf(it.name) === -1; }).map(function (it) {
         return it.name + " — " + fmtRaw(it.w) + " × " + fmtRaw(it.d) + " ft (from room layout)";
       });
       addToList(lines);
