@@ -130,6 +130,7 @@
   .item-name { font-weight: 700; font-size: 1rem; }
   .item-unit { font-weight: 400; font-size: 0.85rem; color: #8a7160; }
   .item-ranges { font-size: 0.86rem; color: #6f6156; margin-top: 5px; line-height: 1.5; }
+  .tier-row{display:flex;gap:8px;margin:8px 0 2px}.tier-btn{flex:1;padding:8px 4px;border-radius:999px;border:1.5px solid #c4883e;background:transparent;color:#8a5a1e;font-weight:600;font-size:14px;cursor:pointer}.tier-btn.sel{background:#c4883e;color:#fff8ec}
   .item-line { font-size: 0.92rem; font-weight: 700; color: #9a6321; margin-top: 4px; min-height: 1.2em; }
   .stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .stepper button {
@@ -653,7 +654,7 @@
   <section class="card acc closed" id="sec-budget">
     <button class="acc-head" type="button" aria-expanded="false"><span class="acc-title">Room Budget Guide</span><span class="acc-chev"></span></button>
     <div class="acc-body">
-    <p class="hint">Typical retail ranges to anchor the budget talk — not quotes. Set a quantity for each piece the client wants, then compare the three totals together.</p>
+    <p class="hint">Typical retail ranges to anchor the budget talk — not quotes. Set a quantity and pick Budget, Mid, or Splurge for each piece the client wants — mix tiers freely. Your picks total adds up the tiers you chose.</p>
     <div class="preset-row">
       <button class="btn soft small" type="button" data-preset="bedroom">Bedroom</button>
       <button class="btn soft small" type="button" data-preset="living">Living Room</button>
@@ -1181,6 +1182,8 @@
     });
   }
 
+  var BUDGET_TIERS = BUDGET_ITEMS.map(function () { return "m"; });
+  var TIER_NAMES = { b: "Budget", m: "Mid", s: "Splurge" };
   function buildBudget() {
     var host = $("budgetItems");
     var html = "";
@@ -1192,25 +1195,42 @@
           stepperHTML("qty", i, item.name) +
         '</div>' +
         '<div class="item-ranges">Budget ' + moneyRange(item.b[0], item.b[1]) + ' &nbsp;·&nbsp; Mid ' + moneyRange(item.m[0], item.m[1]) + ' &nbsp;·&nbsp; Splurge ' + moneyRange(item.s[0], item.s[1]) + '</div>' +
+        '<div class="tier-row" role="group" aria-label="tier for ' + item.name + '">' +
+          '<button type="button" class="tier-btn" data-tier="b" data-idx="' + i + '">Budget</button>' +
+          '<button type="button" class="tier-btn sel" data-tier="m" data-idx="' + i + '">Mid</button>' +
+          '<button type="button" class="tier-btn" data-tier="s" data-idx="' + i + '">Splurge</button>' +
+        '</div>' +
         '<div class="item-line" id="bline-' + i + '"></div>' +
       '</div>';
     });
     host.innerHTML = html;
     stepperWire(host);
+    host.addEventListener("click", function (e) {
+      var btn = e.target.closest("button.tier-btn");
+      if (!btn) return;
+      var i = btn.getAttribute("data-idx");
+      BUDGET_TIERS[i] = btn.getAttribute("data-tier");
+      host.querySelectorAll('button.tier-btn[data-idx="' + i + '"]').forEach(function (b) { b.classList.toggle("sel", b === btn); });
+      calcBudget();
+    });
   }
 
   function calcBudget() {
-    var tot = { b: [0, 0], m: [0, 0], s: [0, 0] };
+    var tot = { b: [0, 0], m: [0, 0], s: [0, 0], picked: [0, 0] };
     BUDGET_ITEMS.forEach(function (item, i) {
       var q = num("qty-" + i);
       ["b", "m", "s"].forEach(function (tier) {
         tot[tier][0] += q * item[tier][0];
         tot[tier][1] += q * item[tier][1];
       });
+      var tier = BUDGET_TIERS[i] || "m";
+      tot.picked[0] += q * item[tier][0];
+      tot.picked[1] += q * item[tier][1];
       var line = $("bline-" + i);
-      if (line) line.textContent = q > 0 ? "Mid tier for " + q + ": " + moneyRange(q * item.m[0], q * item.m[1]) : "";
+      if (line) line.textContent = q > 0 ? TIER_NAMES[tier] + " tier for " + q + ": " + moneyRange(q * item[tier][0], q * item[tier][1]) : "";
     });
     $("budgetTotals").innerHTML =
+      '<div>Your picks total: <span class="big">' + moneyRange(tot.picked[0], tot.picked[1]) + '</span></div>' +
       '<div>All-Budget total: <span class="big">' + moneyRange(tot.b[0], tot.b[1]) + '</span></div>' +
       '<div>All-Mid total: <span class="big">' + moneyRange(tot.m[0], tot.m[1]) + '</span></div>' +
       '<div>All-Splurge total: <span class="big">' + moneyRange(tot.s[0], tot.s[1]) + '</span></div>';
@@ -1735,7 +1755,7 @@
   });
   $("addBudget").addEventListener("click", function () {
     var tot = calcBudget();
-    if (tot.m[1] > 0) addToList(["Room furnishings budget (Mid tier) — " + moneyRange(tot.m[0], tot.m[1])], null, [Math.round((tot.m[0] + tot.m[1]) / 2)]);
+    if (tot.picked[1] > 0) addToList(["Room furnishings budget (your picks) — " + moneyRange(tot.picked[0], tot.picked[1])], null, [Math.round((tot.picked[0] + tot.picked[1]) / 2)]);
   });
 
   $("sheetClose").addEventListener("click", hideSheet);
